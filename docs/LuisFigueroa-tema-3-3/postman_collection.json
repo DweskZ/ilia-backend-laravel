@@ -1,0 +1,61 @@
+{
+  "info": {
+    "name": "IS-803 Tema 3.3 · Orquestación (Luis Figueroa)",
+    "description": "Orchestrator GET /api/resumen-solicitud/101 composing the usuarios (:8081) and estados (:8082) services.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "http://127.0.0.1:8080" },
+    { "key": "usuarios", "value": "http://127.0.0.1:8081" },
+    { "key": "estados", "value": "http://127.0.0.1:8082" }
+  ],
+  "item": [
+    {
+      "name": "Servicio usuarios · GET /usuarios/7",
+      "request": { "method": "GET", "url": "{{usuarios}}/usuarios/7" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 y usuario Ana', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.eql({id: 7, nombre: 'Ana'}); });"
+      ] } }]
+    },
+    {
+      "name": "Servicio estados · GET /estados/101",
+      "request": { "method": "GET", "url": "{{estados}}/estados/101" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 y estado pendiente', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.eql({solicitud_id: 101, estado: 'pendiente'}); });"
+      ] } }]
+    },
+    {
+      "name": "Orquestador · flujo normal (propaga X-Correlation-ID)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Correlation-ID", "value": "postman-demo-0001" }, { "key": "Accept", "value": "application/json" }],
+        "url": "{{base}}/api/resumen-solicitud/101"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const j = pm.response.json();",
+        "pm.test('200 con respuesta unificada', () => { pm.response.to.have.status(200); pm.expect(j.solicitud_id).to.eql(101); pm.expect(j.usuario).to.eql({id: 7, nombre: 'Ana'}); pm.expect(j.estado).to.eql('pendiente'); });",
+        "pm.test('correlation_id propagado en cuerpo y cabecera', () => { pm.expect(j.correlation_id).to.eql('postman-demo-0001'); pm.expect(pm.response.headers.get('X-Correlation-ID')).to.eql('postman-demo-0001'); });"
+      ] } }]
+    },
+    {
+      "name": "Orquestador · sin cabecera (genera X-Correlation-ID)",
+      "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base}}/api/resumen-solicitud/101" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('genera un UUID', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().correlation_id).to.match(/^[0-9a-f-]{36}$/); });"
+      ] } }]
+    },
+    {
+      "name": "Orquestador · un servicio no responde (detener :8082 antes)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Correlation-ID", "value": "postman-demo-0002" }, { "key": "Accept", "value": "application/json" }],
+        "url": "{{base}}/api/resumen-solicitud/101"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const j = pm.response.json();",
+        "pm.test('502 con mensaje controlado', () => { pm.response.to.have.status(502); pm.expect(j).to.have.keys('mensaje', 'servicio', 'correlation_id'); pm.expect(j.servicio).to.eql('estados'); });",
+        "pm.test('sin trazas ni detalles técnicos', () => { pm.expect(pm.response.text()).to.not.include('cURL'); pm.expect(pm.response.text()).to.not.include('trace'); });"
+      ] } }]
+    }
+  ]
+}

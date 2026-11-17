@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    actor C as Cliente (Postman)
+    participant O as Orquestador Laravel<br/>GET /api/resumen-solicitud/101
+    participant U as Servicio usuarios<br/>:8081
+    participant E as Servicio estados<br/>:8082
+    C->>O: GET /api/resumen-solicitud/101<br/>X-Correlation-ID (opcional)
+    Note over O: Propaga el X-Correlation-ID recibido<br/>o genera un UUID
+    O->>U: GET /usuarios/7  · Http::timeout(3)<br/>X-Correlation-ID
+    U-->>O: 200 {"id":7,"nombre":"Ana"}
+    O->>E: GET /estados/101  · Http::timeout(3)<br/>X-Correlation-ID
+    E-->>O: 200 {"solicitud_id":101,"estado":"pendiente"}
+    Note over O: Valida código HTTP y campos<br/>de ambas respuestas
+    alt ambos servicios responden bien
+        O-->>C: 200 {solicitud_id, usuario, estado, correlation_id}<br/>X-Correlation-ID
+    else un servicio falla (sin conexión, > 3 s, no 2xx o formato inválido)
+        Note over O: Registra el error técnico en<br/>luisfigueroa-orquestacion.log
+        O-->>C: 502 {mensaje, servicio, correlation_id}<br/>sin trazas
+    end
