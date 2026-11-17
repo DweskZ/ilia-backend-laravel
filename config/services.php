@@ -28,6 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // IS-803 · Tema 3.3 · Luis Figueroa: downstream services composed by the orchestrator.
+    'luisfigueroa' => [
+        'usuarios_url' => env('LUISFIGUEROA_USUARIOS_URL', 'http://127.0.0.1:8081'),
+        'estados_url' => env('LUISFIGUEROA_ESTADOS_URL', 'http://127.0.0.1:8082'),
+        'timeout' => (int) env('LUISFIGUEROA_SERVICIOS_TIMEOUT', 3),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

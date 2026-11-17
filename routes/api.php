@@ -7,6 +7,7 @@ use App\Http\Controllers\api\LuisFigueroa\AuthTokenController;
 use App\Http\Controllers\api\LuisFigueroa\EntregaController;
 use App\Http\Controllers\api\LuisFigueroa\EventoEntregaController;
 use App\Http\Controllers\api\LuisFigueroa\IntegracionEntregaController;
+use App\Http\Controllers\api\LuisFigueroa\ResumenSolicitudController;
 use App\Http\Controllers\api\LuisFigueroa\RevisionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -49,3 +50,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // IS-803 · Tema 3.2 · Luis Figueroa: Message Filter + Content-Based Router sobre RabbitMQ (solo admin)
 Route::middleware('auth:sanctum')->post('/eventos/entregas', [EventoEntregaController::class, 'store']);
+
+// IS-803 · Tema 3.3 · Luis Figueroa: orquestador que compone usuarios + estados en una respuesta unificada
+Route::get('/resumen-solicitud/{id}', [ResumenSolicitudController::class, 'show'])->whereNumber('id');

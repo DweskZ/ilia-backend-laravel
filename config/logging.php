@@ -73,6 +73,13 @@ return [
             'replace_placeholders' => true,
         ],
 
+        'luisfigueroa_orquestacion' => [
+            'driver' => 'single',
+            'path' => env('LUISFIGUEROA_ORQUESTACION_LOG', storage_path('logs/luisfigueroa-orquestacion.log')),
+            'level' => 'debug',
+            'replace_placeholders' => true,
+        ],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
