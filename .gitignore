@@ -32,3 +32,4 @@ Thumbs.db
 AGENTS.md
 CLAUDE.md
 /.claude
+!.env.docker.example
