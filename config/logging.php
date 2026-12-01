@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // IS-803 · Tema 4.4 · Luis Figueroa: one JSON line per request (php://stderr inside containers).
+        'luisfigueroa_observabilidad' => [
+            'driver' => 'monolog',
+            'handler' => Monolog\Handler\StreamHandler::class,
+            'with' => ['stream' => env('LUISFIGUEROA_OBSERVABILIDAD_LOG', storage_path('logs/luisfigueroa-observabilidad.log'))],
+            'formatter' => Monolog\Formatter\JsonFormatter::class,
+            'level' => 'debug',
+        ],
+
         'luisfigueroa_orquestacion' => [
             'driver' => 'single',
             'path' => env('LUISFIGUEROA_ORQUESTACION_LOG', storage_path('logs/luisfigueroa-orquestacion.log')),

@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // IS-803 · Tema 4.4 · Luis Figueroa: fail fast when PostgreSQL does not answer (seconds).
+            'options' => extension_loaded('pdo_pgsql') ? [PDO::ATTR_TIMEOUT => (int) env('DB_CONNECT_TIMEOUT', 3)] : [],
         ],
 
         'sqlsrv' => [
