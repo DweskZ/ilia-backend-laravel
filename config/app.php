@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // IS-803 · Tema 4.1 · Luis Figueroa: identifies the instance that answered /api/health.
+    'instance_id' => env('INSTANCE_ID'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

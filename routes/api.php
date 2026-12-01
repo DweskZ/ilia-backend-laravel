@@ -9,6 +9,7 @@ use App\Http\Controllers\api\LuisFigueroa\EventoEntregaController;
 use App\Http\Controllers\api\LuisFigueroa\IntegracionEntregaController;
 use App\Http\Controllers\api\LuisFigueroa\ResumenSolicitudController;
 use App\Http\Controllers\api\LuisFigueroa\RevisionController;
+use App\Http\Controllers\api\LuisFigueroa\SaludController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -53,3 +54,6 @@ Route::middleware('auth:sanctum')->post('/eventos/entregas', [EventoEntregaContr
 
 // IS-803 · Tema 3.3 · Luis Figueroa: orquestador que compone usuarios + estados en una respuesta unificada
 Route::get('/resumen-solicitud/{id}', [ResumenSolicitudController::class, 'show'])->whereNumber('id');
+
+// IS-803 · Tema 4.1 · Luis Figueroa: liveness probe used by the container and the load balancer
+Route::get('/health', [SaludController::class, 'health']);
