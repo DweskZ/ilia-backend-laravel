@@ -33,3 +33,4 @@ AGENTS.md
 CLAUDE.md
 /.claude
 !.env.docker.example
+!.env.lab.example
