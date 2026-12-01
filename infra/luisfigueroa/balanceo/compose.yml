@@ -1,0 +1,63 @@
+# IS-803 · Tema 4.4 · Luis Figueroa
+# Two instances of the same API behind an NGINX load balancer, plus PostgreSQL.
+#   docker compose --env-file ../.env.lab up -d
+name: lab-4-4
+
+x-api: &api
+  image: is803-api:v1
+  env_file: ../.env.lab               # APP_KEY and DB_PASSWORD, outside Git
+  environment: &api-env
+    DB_CONNECTION: pgsql
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_DATABASE: ilia
+    DB_USERNAME: ilia
+    DB_CONNECT_TIMEOUT: "2"
+    LUISFIGUEROA_OBSERVABILIDAD_LOG: php://stderr   # JSON lines in "docker logs"
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  api-a:
+    <<: *api
+    container_name: lab44-api-a
+    environment: { <<: *api-env, INSTANCE_ID: api-a }
+    ports: ["8001:8000"]
+    networks: { lab: { ipv4_address: 172.30.40.11 } }
+
+  api-b:
+    <<: *api
+    container_name: lab44-api-b
+    environment: { <<: *api-env, INSTANCE_ID: api-b }
+    ports: ["8002:8000"]
+    networks: { lab: { ipv4_address: 172.30.40.12 } }
+
+  lb:
+    image: nginx:1.27-alpine
+    container_name: lab44-lb
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["8080:8080"]
+    depends_on:
+      api-a: { condition: service_healthy }
+      api-b: { condition: service_healthy }
+    networks: { lab: { ipv4_address: 172.30.40.20 } }
+
+  db:
+    image: postgres:17-alpine
+    container_name: lab44-db
+    environment:
+      POSTGRES_DB: ilia
+      POSTGRES_USER: ilia
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD en ../.env.lab}
+    # 5432 is not published on the host.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ilia -d ilia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: { lab: { ipv4_address: 172.30.40.30 } }
+
+networks:
+  lab:
+    ipam: { config: [{ subnet: 172.30.40.0/24 }] }
