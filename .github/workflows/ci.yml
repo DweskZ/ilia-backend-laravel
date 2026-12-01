@@ -20,7 +20,7 @@ jobs:
 
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # composer.lock resolves Symfony 8 components, which need PHP >= 8.4.1.
       - name: Preparar PHP 8.4
@@ -35,7 +35,7 @@ jobs:
 
       # Packages are cached by the hash of composer.lock.
       - name: Caché de Composer
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.composer/cache/files
           key: composer-${{ hashFiles('composer.lock') }}
