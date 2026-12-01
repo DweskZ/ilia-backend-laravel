@@ -11,7 +11,7 @@ class SaludController extends Controller
     public function health(): JsonResponse
     {
         return response()->json([
-            'status' => 'up',
+            'status' => 'ok',
             'instance' => config('app.instance_id') ?: gethostname(),
         ]);
     }
