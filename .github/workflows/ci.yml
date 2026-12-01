@@ -1,0 +1,58 @@
+# IS-803 · Tema 4.2 · Luis Figueroa
+# Continuous integration of the Laravel API: every push and every pull request
+# installs the dependencies, checks the syntax and runs the test suite.
+name: CI Laravel
+
+on:
+  push:
+  pull_request:
+
+# A newer push to the same branch cancels the run that is still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Instalar, validar y probar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      # composer.lock resolves Symfony 8 components, which need PHP >= 8.4.1.
+      - name: Preparar PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, sockets, pdo_sqlite
+          coverage: none
+
+      - name: Validar composer.json y composer.lock
+        run: composer validate --no-check-publish
+
+      # Packages are cached by the hash of composer.lock.
+      - name: Caché de Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # Only the public template is copied; the real .env never reaches the repository.
+      - name: Preparar el entorno
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Validación sintáctica (php -l)
+        run: find app config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      # Tests use SQLite in memory and the array drivers (phpunit.xml).
+      - name: Ejecutar pruebas
+        run: php artisan test
