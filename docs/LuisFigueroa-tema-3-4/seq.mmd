@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    participant C as Cliente (curl)
+    participant API as SolicitudController<br/>(productor)
+    participant DB as PostgreSQL
+    participant D as Dispatcher de eventos<br/>de Laravel
+    participant A as RegistrarAuditoria<br/>(síncrono)
+    participant Q as Cola database<br/>(tabla jobs)
+    participant W as queue:work
+    participant N as NotificarResponsable<br/>(en cola)
+
+    C->>API: POST /api/solicitudes {asunto}<br/>X-Correlation-ID
+    API->>API: Validar asunto (422 si falla, sin evento)
+    API->>DB: INSERT solicitud (transacción)
+    DB-->>API: COMMIT, id
+    Note over API: log "solicitud guardada"
+    API->>D: event(SolicitudCreada{solicitud_id, fecha, correlation_id, evento_id})
+    Note over API: log "evento emitido"
+    D->>A: handle(evento) en el mismo proceso
+    A->>DB: INSERT auditoria_solicitud (FK solicitud)
+    D->>Q: encola NotificarResponsable
+    API-->>C: 201 {id, evento_id, correlation_id}
+    W->>Q: toma el trabajo
+    W->>N: handle(evento) en otro proceso
+    Note over N: log "notificacion simulada"
