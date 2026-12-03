@@ -89,6 +89,13 @@ return [
             'replace_placeholders' => true,
         ],
 
+        'luisfigueroa_reactivo' => [
+            'driver' => 'single',
+            'path' => env('LUISFIGUEROA_REACTIVO_LOG', storage_path('logs/luisfigueroa-reactivo.log')),
+            'level' => 'debug',
+            'replace_placeholders' => true,
+        ],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),

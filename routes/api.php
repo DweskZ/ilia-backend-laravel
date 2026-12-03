@@ -10,6 +10,7 @@ use App\Http\Controllers\api\LuisFigueroa\IntegracionEntregaController;
 use App\Http\Controllers\api\LuisFigueroa\ResumenSolicitudController;
 use App\Http\Controllers\api\LuisFigueroa\RevisionController;
 use App\Http\Controllers\api\LuisFigueroa\SaludController;
+use App\Http\Controllers\api\LuisFigueroa\SolicitudController;
 use App\Http\Middleware\LuisFigueroa\CorrelacionSolicitud;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -61,3 +62,6 @@ Route::middleware(CorrelacionSolicitud::class)->group(function () {
     Route::get('/health', [SaludController::class, 'health']);
     Route::get('/ready', [SaludController::class, 'ready']);
 });
+
+// IS-803 · Tema 3.4 · Luis Figueroa: arquitectura de eventos. Persists a solicitud, then emits SolicitudCreada (auditoría síncrona + notificación en cola).
+Route::middleware(CorrelacionSolicitud::class)->post('/solicitudes', [SolicitudController::class, 'store']);
